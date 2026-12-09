@@ -5,6 +5,9 @@ import { BrandLogo } from './BrandLogo';
 interface OnboardingFlowProps {
   workspaceId: string;
   initialBusinessName: string;
+  userId?: string;
+  userEmail?: string;
+  userName?: string;
   onComplete: (snapshot: unknown) => void;
 }
 
@@ -28,6 +31,9 @@ const AI_ACTIVITIES = [
 export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   workspaceId,
   initialBusinessName,
+  userId,
+  userEmail,
+  userName,
   onComplete,
 }) => {
   const [step, setStep] = useState(1);
@@ -51,6 +57,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     try {
       const res = await fetch(`/api/workspace/${workspaceId}/onboarding`, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           businessName: businessName.trim() || initialBusinessName || 'My Workspace',
@@ -58,6 +65,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           businessSize,
           aiActivities: selectedActivities,
           seedSampleData,
+          userId,
+          userEmail,
+          userName,
         }),
       });
       let data: { error?: string } | null = null;

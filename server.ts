@@ -35,11 +35,15 @@ const PORT =
 
 function resolveDataDir(): string {
   const localDir = path.resolve(process.cwd(), '.data');
+  const localFile = path.join(localDir, 'timeshadow-store.json');
   try {
     if (!fs.existsSync(localDir)) {
       fs.mkdirSync(localDir, { recursive: true });
     }
     fs.accessSync(localDir, fs.constants.W_OK);
+    if (fs.existsSync(localFile)) {
+      fs.accessSync(localFile, fs.constants.W_OK);
+    }
     return localDir;
   } catch {
     return path.join(os.tmpdir(), 'timeshadow-data');
@@ -209,25 +213,30 @@ async function startServer() {
     const password = String(req.body?.password ?? '');
     const name = String(req.body?.name ?? '').trim() || 'Business Owner';
 
-    if (!email || !email.includes('@')) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      console.warn('[auth/register] Rejected invalid email');
       return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
     if (password.length < 6) {
+      console.warn('[auth/register] Rejected short password');
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
     }
     const existingUser = store.users.find((u) => u.email.toLowerCase() === email);
     if (existingUser) {
       if (existingUser.password === password) {
+        console.info('[auth/register] Returning existing account snapshot for', existingUser.id);
         return res.status(200).json(buildWorkspaceSnapshot(existingUser.id));
       }
+      console.warn('[auth/register] Duplicate email conflict for', existingUser.id);
       return res.status(409).json({
         error: 'An account with this email already exists. Switch to Sign in or use a different email.',
       });
     }
 
     const now = new Date().toISOString();
-    const userId = `user_${Date.now()}`;
-    const workspaceId = `ws_${Date.now()}`;
+    const suffix = Math.random().toString(36).slice(2, 6);
+    const userId = `user_${Date.now()}_${suffix}`;
+    const workspaceId = `ws_${Date.now()}_${suffix}`;
 
     const newUser: UserAccount = {
       id: userId,
@@ -273,6 +282,7 @@ async function startServer() {
     store.integrations.push(...defaultIntegrations);
     saveStore(store);
 
+    console.info('[auth/register] Created account', userId, 'workspace', workspaceId);
     return res.status(201).json(buildWorkspaceSnapshot(userId));
   });
 
@@ -287,10 +297,58 @@ async function startServer() {
 
   // Complete or update onboarding
   app.post('/api/workspace/:workspaceId/onboarding', (req, res) => {
-    const ws = store.workspaces.find((w) => w.id === req.params.workspaceId);
+    const { businessName, businessCategory, businessSize, aiActivities, seedSampleData, userId, userEmail, userName } = req.body ?? {};
+    let ws = store.workspaces.find((w) => w.id === req.params.workspaceId);
+
+    // Rehydrate workspace if routed to a fresh stateless container instance
+    if (!ws && typeof userId === 'string' && userId.trim()) {
+      const now = new Date().toISOString();
+      const safeUserId = userId.trim();
+      const safeName = typeof userName === 'string' && userName.trim() ? userName.trim() : 'Business Owner';
+      const safeEmail = typeof userEmail === 'string' && userEmail.trim() ? userEmail.trim().toLowerCase() : `${safeUserId}@timeshadow.local`;
+
+      let owner = store.users.find((u) => u.id === safeUserId);
+      if (!owner) {
+        owner = {
+          id: safeUserId,
+          email: safeEmail,
+          name: safeName,
+          isDemo: true,
+          onboardingCompleted: true,
+          createdAt: now,
+          preferences: {
+            soundEnabled: true,
+            notificationsEnabled: true,
+            theme: 'dark',
+          },
+        };
+        store.users.push(owner);
+      }
+
+      ws = {
+        id: req.params.workspaceId,
+        name: typeof businessName === 'string' && businessName.trim() ? businessName.trim() : `${safeName}'s Workspace`,
+        ownerId: owner.id,
+        businessCategory: typeof businessCategory === 'string' && businessCategory.trim() ? businessCategory.trim() : 'AI-Powered Business',
+        aiActivities: Array.isArray(aiActivities) ? aiActivities.map(String) : [],
+        isDemoEnvironment: true,
+        createdAt: now,
+      };
+      store.workspaces.push(ws);
+      store.projects.push({
+        id: `proj_${ws.id}_default`,
+        workspaceId: ws.id,
+        name: 'General Operations',
+        clientName: 'Internal',
+        createdAt: now,
+      });
+      store.integrations.push(
+        ...createDemoRecordsForWorkspace(ws.id).integrations.map((i) => ({ ...i, lastEventAt: undefined }))
+      );
+    }
+
     if (!ws) return res.status(404).json({ error: 'Workspace not found.' });
 
-    const { businessName, businessCategory, businessSize, aiActivities, seedSampleData } = req.body ?? {};
     if (typeof businessName === 'string' && businessName.trim()) {
       ws.name = businessName.trim();
     }
@@ -828,9 +886,18 @@ async function startServer() {
     }
   });
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   app.use('/api', (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const status =
+      typeof err === 'object' && err !== null && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
+        ? (err as { status: number }).status
+        : 500;
     const message = err instanceof Error ? err.message : 'Unexpected server error.';
-    res.status(500).json({ error: message });
+    console.error('[api/error]', status, message);
+    res.status(status).json({ error: message });
   });
 
   if (!isProd) {

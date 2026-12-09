@@ -176,7 +176,10 @@ export default function App() {
     }
     setDemoLoading(true);
     try {
-      const res = await fetch('/api/auth/demo', { method: 'POST' });
+      const res = await fetch('/api/auth/demo', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
       let data: unknown = null;
       try {
         data = await res.json();
@@ -243,6 +246,9 @@ export default function App() {
       <OnboardingFlow
         workspaceId={snapshot.workspace.id}
         initialBusinessName={snapshot.workspace.name}
+        userId={snapshot.user.id}
+        userEmail={snapshot.user.email}
+        userName={snapshot.user.name}
         onComplete={(updated) => applySnapshot(updated, true)}
       />
     );

@@ -20,15 +20,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
   React.useEffect(() => {
     setMode(initialMode);
     setError(null);
+    if (initialMode === 'signup' && email === 'demo@timeshadow.example') {
+      setEmail('');
+      setPassword('');
+    }
   }, [initialMode, open]);
 
   if (!open) return null;
 
-  const parseJsonSafe = async (res: Response) => {
+  const parseResponseSafe = async (res: Response) => {
+    let rawText = '';
     try {
-      return await res.json();
+      rawText = await res.text();
+      if (!rawText) return { data: null, rawText: '' };
+      return { data: JSON.parse(rawText), rawText };
     } catch {
-      return null;
+      return { data: null, rawText };
     }
   };
 
@@ -36,10 +43,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/demo', { method: 'POST' });
-      const data = await parseJsonSafe(res);
-      if (!res.ok || !data?.user) {
-        throw new Error(data?.error || 'Could not sign into demo workspace.');
+      const res = await fetch('/api/auth/demo', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      const { data } = await parseResponseSafe(res);
+      if (!res.ok || !data?.user || !data?.workspace) {
+        throw new Error(
+          data?.error || `Could not sign into demo workspace (status ${res.status}).`
+        );
       }
       onSuccess(data);
     } catch (err) {
@@ -51,11 +63,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
+
+    const cleanEmail = email.trim();
+    const cleanName = name.trim();
+
+    if (mode === 'signup' && !cleanName) {
+      setError('Please enter your name.');
+      return;
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    setLoading(true);
     try {
-      const cleanEmail = email.trim();
-      const cleanName = name.trim();
       const endpoint = mode === 'signin' ? '/api/auth/login' : '/api/auth/register';
       const body =
         mode === 'signin'
@@ -63,18 +90,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
           : { email: cleanEmail, password, name: cleanName };
       const res = await fetch(endpoint, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const data = await parseJsonSafe(res);
-      if (!res.ok || !data?.user) {
+      const { data, rawText } = await parseResponseSafe(res);
+      if (!res.ok || !data?.user || !data?.workspace) {
+        const isHtml = rawText.trim().startsWith('<');
+        if (data?.error) {
+          throw new Error(data.error);
+        }
+        if (isHtml || res.redirected) {
+          throw new Error(
+            `Preview session interrupted the ${mode === 'signup' ? 'sign up' : 'sign in'} request (status ${res.status}). Please refresh the page and try again.`
+          );
+        }
         throw new Error(
-          data?.error || `Authentication failed (status ${res.status}). Please check your inputs and try again.`
+          `Authentication failed (status ${res.status}). Please check your inputs and try again.`
         );
       }
       onSuccess(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed.');
+      if (err instanceof TypeError) {
+        setError('Network or session error prevented authentication. Please refresh the page and try again.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Authentication failed.');
+      }
     } finally {
       setLoading(false);
     }
@@ -104,7 +145,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
         </div>
 
         <h2 className="font-display text-2xl text-[var(--ts-ink-strong)] mb-1">
-          {mode === 'signin' ? 'Sign in to Time Shadow' : 'Create a demo account'}
+          {mode === 'signin' ? 'Sign in to Time Shadow' : 'Create your demo account'}
         </h2>
         <p className="text-xs text-[var(--ts-muted)] mb-5">
           Prototype authentication — fictional sample credentials, no verification emails sent.
@@ -161,6 +202,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
             onClick={() => {
               setMode('signup');
               setError(null);
+              if (email === 'demo@timeshadow.example') {
+                setEmail('');
+                setPassword('');
+              }
             }}
             className={`flex-1 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer ${
               mode === 'signup'
@@ -178,15 +223,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           {mode === 'signup' && (
             <div>
               <label className="block text-xs font-medium text-[var(--ts-ink)] mb-1">Your name</label>
               <input
                 type="text"
-                required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError(null);
+                }}
                 placeholder="e.g. Jordan Ellis"
                 className="w-full px-3 py-2.5 rounded-md bg-[var(--ts-inset)] border border-[var(--ts-border-strong)] text-sm text-[var(--ts-ink)] placeholder:text-[var(--ts-muted)]/70 focus:outline-none focus:border-[var(--ts-focus)]"
               />
@@ -196,9 +243,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
             <label className="block text-xs font-medium text-[var(--ts-ink)] mb-1">Email</label>
             <input
               type="email"
-              required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError(null);
+              }}
               placeholder="name@company.example"
               className="w-full px-3 py-2.5 rounded-md bg-[var(--ts-inset)] border border-[var(--ts-border-strong)] text-sm text-[var(--ts-ink)] placeholder:text-[var(--ts-muted)]/70 focus:outline-none focus:border-[var(--ts-focus)]"
             />
@@ -207,10 +256,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
             <label className="block text-xs font-medium text-[var(--ts-ink)] mb-1">Password</label>
             <input
               type="password"
-              required
-              minLength={6}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError(null);
+              }}
               placeholder="Minimum 6 characters"
               className="w-full px-3 py-2.5 rounded-md bg-[var(--ts-inset)] border border-[var(--ts-border-strong)] text-sm text-[var(--ts-ink)] placeholder:text-[var(--ts-muted)]/70 focus:outline-none focus:border-[var(--ts-focus)]"
             />
@@ -218,7 +268,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded-md border border-[var(--ts-border-strong)] text-[var(--ts-ink)] hover:bg-[var(--ts-hover)] text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer min-h-[44px]"
+            className="w-full py-2.5 px-4 rounded-md bg-[var(--ts-secondary-btn-bg)] text-[var(--ts-secondary-btn-on)] hover:opacity-90 text-sm font-medium transition-opacity disabled:opacity-60 cursor-pointer min-h-[44px]"
           >
             {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Sign up'}
           </button>
