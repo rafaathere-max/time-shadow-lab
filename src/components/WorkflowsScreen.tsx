@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Link2, ArrowRight, X, Check } from 'lucide-react';
+import { apiFetch } from '../utils/apiClient';
 import {
   formatDuration,
   type CalculatedTaskMetrics,
@@ -61,7 +62,7 @@ export const WorkflowsScreen: React.FC<WorkflowsScreenProps> = ({
     try {
       let targetProjectId = projectId;
       if (projectId === 'new') {
-        const projRes = await fetch('/api/projects', {
+        const projRes = await apiFetch('/api/projects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -76,7 +77,7 @@ export const WorkflowsScreen: React.FC<WorkflowsScreenProps> = ({
         }
       }
 
-      const res = await fetch('/api/workflows', {
+      const res = await apiFetch('/api/workflows', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -135,7 +136,7 @@ export const WorkflowsScreen: React.FC<WorkflowsScreenProps> = ({
     try {
       let targetTaskId = resolvedTestTask?.id;
       if (!targetTaskId || resolvedTestTask?.workflowId !== resolvedTestWfId) {
-        const taskRes = await fetch('/api/tasks', {
+        const taskRes = await apiFetch('/api/tasks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -151,7 +152,7 @@ export const WorkflowsScreen: React.FC<WorkflowsScreenProps> = ({
       }
       if (!targetTaskId) throw new Error('Could not resolve target task run.');
 
-      const res = await fetch('/api/events', {
+      const res = await apiFetch('/api/events', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Check } from 'lucide-react';
 import { type BusinessInsight, type Project } from '../shared/timeEngine';
+import { apiFetch } from '../utils/apiClient';
 
 interface BusinessInsightsScreenProps {
   workspaceId: string;
@@ -54,7 +55,7 @@ export const BusinessInsightsScreen: React.FC<BusinessInsightsScreenProps> = ({
     setSavingEcon(true);
     setSavedNotice(false);
     try {
-      const res = await fetch(`/api/projects/${activeProj.id}`, {
+      const res = await apiFetch(`/api/projects/${activeProj.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -78,7 +79,7 @@ export const BusinessInsightsScreen: React.FC<BusinessInsightsScreenProps> = ({
     setAiLoading(true);
     setAiError(null);
     try {
-      const res = await fetch('/api/insights/interpret', {
+      const res = await apiFetch('/api/insights/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workspaceId }),

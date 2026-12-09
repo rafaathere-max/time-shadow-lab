@@ -25,6 +25,7 @@ import {
 } from './shared/timeEngine';
 import { getStoredSoundPreference, setStoredSoundPreference, soundEngine } from './utils/sound';
 import { applyThemeToDocument, getStoredTheme, setStoredTheme, type ThemeMode } from './utils/theme';
+import { apiFetch } from './utils/apiClient';
 
 interface WorkspaceSnapshot {
   user: Omit<UserAccount, 'password'>;
@@ -91,7 +92,7 @@ export default function App() {
       setRestoringSession(false);
       return;
     }
-    fetch(`/api/workspace/${savedUserId}`)
+    apiFetch(`/api/workspace/${savedUserId}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: WorkspaceSnapshot | null) => {
         if (data && data.user) {
@@ -149,7 +150,7 @@ export default function App() {
     setStoredTheme(next);
     if (snapshot?.user) {
       try {
-        const res = await fetch(`/api/user/${snapshot.user.id}/preferences`, {
+        const res = await apiFetch(`/api/user/${snapshot.user.id}/preferences`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ theme: next }),
@@ -176,9 +177,8 @@ export default function App() {
     }
     setDemoLoading(true);
     try {
-      const res = await fetch('/api/auth/demo', {
+      const res = await apiFetch('/api/auth/demo', {
         method: 'POST',
-        credentials: 'same-origin',
       });
       let data: unknown = null;
       try {
@@ -215,7 +215,7 @@ export default function App() {
     if (next) soundEngine.statusNotice();
     if (snapshot?.user) {
       try {
-        const res = await fetch(`/api/user/${snapshot.user.id}/preferences`, {
+        const res = await apiFetch(`/api/user/${snapshot.user.id}/preferences`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ soundEnabled: next }),

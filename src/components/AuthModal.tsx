@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, ArrowRight } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { apiFetch } from '../utils/apiClient';
 
 interface AuthModalProps {
   open: boolean;
@@ -43,9 +44,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/demo', {
+      const res = await apiFetch('/api/auth/demo', {
         method: 'POST',
-        credentials: 'same-origin',
       });
       const { data } = await parseResponseSafe(res);
       if (!res.ok || !data?.user || !data?.workspace) {
@@ -88,9 +88,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
         mode === 'signin'
           ? { email: cleanEmail, password }
           : { email: cleanEmail, password, name: cleanName };
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: 'POST',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });

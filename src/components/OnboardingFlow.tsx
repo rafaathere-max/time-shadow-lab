@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { apiFetch } from '../utils/apiClient';
 
 interface OnboardingFlowProps {
   workspaceId: string;
@@ -55,9 +56,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(`/api/workspace/${workspaceId}/onboarding`, {
+      const res = await apiFetch(`/api/workspace/${workspaceId}/onboarding`, {
         method: 'POST',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           businessName: businessName.trim() || initialBusinessName || 'My Workspace',

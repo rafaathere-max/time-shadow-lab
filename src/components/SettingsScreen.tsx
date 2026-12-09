@@ -12,6 +12,7 @@ import {
 import { soundEngine, setStoredSoundPreference } from '../utils/sound';
 import type { ThemeMode } from '../utils/theme';
 import type { InfoDocType } from './LegalAndInfoModal';
+import { apiFetch } from '../utils/apiClient';
 
 interface SettingsScreenProps {
   user: Omit<UserAccount, 'password'>;
@@ -56,7 +57,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     notificationsEnabled?: boolean;
     theme?: ThemeMode;
   }) => {
-    const res = await fetch(`/api/user/${user.id}/preferences`, {
+    const res = await apiFetch(`/api/user/${user.id}/preferences`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch),
@@ -86,7 +87,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const handleToggleIntegration = async (id: string) => {
-    const res = await fetch(`/api/integrations/${id}/toggle`, { method: 'POST' });
+    const res = await apiFetch(`/api/integrations/${id}/toggle`, { method: 'POST' });
     const data = await res.json();
     if (res.ok) {
       onSnapshotUpdate(data);
@@ -95,7 +96,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const handleResetDemo = async () => {
-    const res = await fetch(`/api/workspace/${workspace.id}/reset-demo`, { method: 'POST' });
+    const res = await apiFetch(`/api/workspace/${workspace.id}/reset-demo`, { method: 'POST' });
     const data = await res.json();
     if (res.ok) {
       onSnapshotUpdate(data);
@@ -106,7 +107,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const handleDeleteAllData = async () => {
-    const res = await fetch(`/api/workspace/${workspace.id}/data`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/workspace/${workspace.id}/data`, { method: 'DELETE' });
     const data = await res.json();
     if (res.ok) {
       onSnapshotUpdate(data);

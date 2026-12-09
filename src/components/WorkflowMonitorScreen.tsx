@@ -11,6 +11,7 @@ import {
   type WorkflowEventType,
 } from '../shared/timeEngine';
 import { soundEngine } from '../utils/sound';
+import { apiFetch } from '../utils/apiClient';
 
 interface WorkflowMonitorScreenProps {
   workflows: Workflow[];
@@ -115,7 +116,7 @@ export const WorkflowMonitorScreen: React.FC<WorkflowMonitorScreenProps> = ({
     source_timestamp: string;
     label: string;
   }) => {
-    const res = await fetch('/api/events', {
+    const res = await apiFetch('/api/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -135,7 +136,7 @@ export const WorkflowMonitorScreen: React.FC<WorkflowMonitorScreenProps> = ({
     setBusyAction(true);
     try {
       const runNumber = workflowTasks.length + 1;
-      const taskRes = await fetch('/api/tasks', {
+      const taskRes = await apiFetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -196,7 +197,7 @@ export const WorkflowMonitorScreen: React.FC<WorkflowMonitorScreenProps> = ({
     setSimRunning(false);
     setSimPaused(false);
     if (simTaskId) {
-      await fetch(`/api/tasks/${simTaskId}`, {
+      await apiFetch(`/api/tasks/${simTaskId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'paused' }),
@@ -235,7 +236,7 @@ export const WorkflowMonitorScreen: React.FC<WorkflowMonitorScreenProps> = ({
     setBusyAction(true);
     try {
       const runNumber = workflowTasks.length + 1;
-      const taskRes = await fetch('/api/tasks', {
+      const taskRes = await apiFetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -266,7 +267,7 @@ export const WorkflowMonitorScreen: React.FC<WorkflowMonitorScreenProps> = ({
     if (!activeTask) return;
     setBusyAction(true);
     try {
-      const res = await fetch('/api/human-activities', {
+      const res = await apiFetch('/api/human-activities', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
