@@ -41,6 +41,30 @@ interface WorkspaceSnapshot {
 
 const SESSION_KEY = 'timeshadow_user_id';
 
+function safeGetStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage access errors in restricted iframe/privacy contexts
+  }
+}
+
+function safeRemoveStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export default function App() {
   const [view, setView] = useState<'public' | 'dashboard'>('public');
   const [snapshot, setSnapshot] = useState<WorkspaceSnapshot | null>(null);
@@ -50,6 +74,7 @@ export default function App() {
 
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [demoLoading, setDemoLoading] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [activeDoc, setActiveDoc] = useState<InfoDocType | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(getStoredSoundPreference());
@@ -61,7 +86,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const savedUserId = localStorage.getItem(SESSION_KEY);
+    const savedUserId = safeGetStorage(SESSION_KEY);
     if (!savedUserId) {
       setRestoringSession(false);
       return;
@@ -74,14 +99,14 @@ export default function App() {
           setSoundEnabled(data.user.preferences.soundEnabled);
           setStoredSoundPreference(data.user.preferences.soundEnabled);
           // Respect explicit localStorage choice first; fall back to stored user preference if local key absent
-          const hasLocalTheme = Boolean(localStorage.getItem('timeshadow_theme'));
+          const hasLocalTheme = Boolean(safeGetStorage('timeshadow_theme'));
           if (!hasLocalTheme && (data.user.preferences.theme === 'light' || data.user.preferences.theme === 'dark')) {
             setTheme(data.user.preferences.theme);
             setStoredTheme(data.user.preferences.theme);
           }
           setView('dashboard');
         } else {
-          localStorage.removeItem(SESSION_KEY);
+          safeRemoveStorage(SESSION_KEY);
         }
       })
       .catch(() => {})
@@ -106,7 +131,7 @@ export default function App() {
     const next = raw as WorkspaceSnapshot;
     if (!next || !next.user) return;
     setSnapshot(next);
-    localStorage.setItem(SESSION_KEY, next.user.id);
+    safeSetStorage(SESSION_KEY, next.user.id);
     setSoundEnabled(next.user.preferences.soundEnabled);
     setStoredSoundPreference(next.user.preferences.soundEnabled);
     if (!selectedWorkflowId && next.workflows.length > 0) {
@@ -122,14 +147,18 @@ export default function App() {
     setTheme(next);
     setStoredTheme(next);
     if (snapshot?.user) {
-      const res = await fetch(`/api/user/${snapshot.user.id}/preferences`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ theme: next }),
-      });
-      if (res.ok) {
-        const updated = await res.json();
-        setSnapshot(updated);
+      try {
+        const res = await fetch(`/api/user/${snapshot.user.id}/preferences`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: next }),
+        });
+        if (res.ok) {
+          const updated = await res.json();
+          setSnapshot(updated);
+        }
+      } catch {
+        // Keep local theme choice even if offline
       }
     }
   };
@@ -139,23 +168,37 @@ export default function App() {
   };
 
   const handleQuickDemo = async () => {
-    if (snapshot?.user) {
+    if (demoLoading) return;
+    if (snapshot?.user && snapshot?.workspace) {
       setView('dashboard');
       return;
     }
-    const res = await fetch('/api/auth/demo', { method: 'POST' });
-    const data = await res.json();
-    if (res.ok) {
-      applySnapshot(data, true);
-      soundEngine.statusNotice();
-    } else {
-      setAuthMode('signin');
+    setDemoLoading(true);
+    try {
+      const res = await fetch('/api/auth/demo', { method: 'POST' });
+      let data: unknown = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+      if (res.ok && data && (data as WorkspaceSnapshot).user && (data as WorkspaceSnapshot).workspace) {
+        applySnapshot(data, true);
+        soundEngine.statusNotice();
+      } else {
+        setAuthMode('signup');
+        setAuthOpen(true);
+      }
+    } catch {
+      setAuthMode('signup');
       setAuthOpen(true);
+    } finally {
+      setDemoLoading(false);
     }
   };
 
   const handleSignOut = () => {
-    localStorage.removeItem(SESSION_KEY);
+    safeRemoveStorage(SESSION_KEY);
     setSnapshot(null);
     setView('public');
     setActiveTab('overview');
@@ -167,14 +210,18 @@ export default function App() {
     setStoredSoundPreference(next);
     if (next) soundEngine.statusNotice();
     if (snapshot?.user) {
-      const res = await fetch(`/api/user/${snapshot.user.id}/preferences`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ soundEnabled: next }),
-      });
-      if (res.ok) {
-        const updated = await res.json();
-        setSnapshot(updated);
+      try {
+        const res = await fetch(`/api/user/${snapshot.user.id}/preferences`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ soundEnabled: next }),
+        });
+        if (res.ok) {
+          const updated = await res.json();
+          setSnapshot(updated);
+        }
+      } catch {
+        // Ignore network error for local sound toggle
       }
     }
   };
@@ -205,6 +252,7 @@ export default function App() {
       {view === 'public' || !snapshot?.user || !snapshot.workspace ? (
         <PublicWebsite
           theme={theme}
+          demoLoading={demoLoading}
           onToggleTheme={handleToggleTheme}
           onOpenAuth={(mode) => {
             setAuthMode(mode);

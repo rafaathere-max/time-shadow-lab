@@ -6,6 +6,7 @@ import type { ThemeMode } from '../utils/theme';
 
 interface PublicWebsiteProps {
   theme: ThemeMode;
+  demoLoading?: boolean;
   onToggleTheme: () => void;
   onOpenAuth: (mode: 'signin' | 'signup') => void;
   onQuickDemo: () => void;
@@ -48,6 +49,7 @@ const SIX_DECISIONS = [
 
 export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   theme,
+  demoLoading = false,
   onToggleTheme,
   onOpenAuth,
   onQuickDemo,
@@ -208,10 +210,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
               <div className="flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
+                  disabled={demoLoading}
                   onClick={onQuickDemo}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-md bg-[var(--ts-accent)] text-[var(--ts-accent-on)] hover:bg-[var(--ts-accent-hover)] transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-md bg-[var(--ts-accent)] text-[var(--ts-accent-on)] hover:bg-[var(--ts-accent-hover)] transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer disabled:opacity-70"
                 >
-                  <span>Get started</span>
+                  <span>{demoLoading ? 'Opening prototype...' : 'Get started'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
@@ -501,10 +504,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 </p>
                 <button
                   type="button"
+                  disabled={demoLoading}
                   onClick={onQuickDemo}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-md bg-[var(--ts-accent)] text-[var(--ts-accent-on)] hover:bg-[var(--ts-accent-hover)] transition-colors cursor-pointer min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-md bg-[var(--ts-accent)] text-[var(--ts-accent-on)] hover:bg-[var(--ts-accent-hover)] transition-colors cursor-pointer min-h-[44px] disabled:opacity-70"
                 >
-                  <span>Explore the live prototype</span>
+                  <span>{demoLoading ? 'Opening prototype...' : 'Explore the live prototype'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

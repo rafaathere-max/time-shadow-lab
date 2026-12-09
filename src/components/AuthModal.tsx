@@ -24,13 +24,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
 
   if (!open) return null;
 
+  const parseJsonSafe = async (res: Response) => {
+    try {
+      return await res.json();
+    } catch {
+      return null;
+    }
+  };
+
   const handleQuickDemo = async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch('/api/auth/demo', { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not sign into demo workspace.');
+      const data = await parseJsonSafe(res);
+      if (!res.ok || !data?.user) {
+        throw new Error(data?.error || 'Could not sign into demo workspace.');
+      }
       onSuccess(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to enter demo workspace.');
@@ -51,8 +61,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Authentication failed.');
+      const data = await parseJsonSafe(res);
+      if (!res.ok || !data?.user) {
+        throw new Error(data?.error || 'Authentication failed. Please try again.');
+      }
       onSuccess(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
@@ -71,7 +83,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-[var(--ts-backdrop)] backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-md bg-[var(--ts-card)] text-[var(--ts-ink)] border border-[var(--ts-border)] rounded-lg shadow-2xl p-6 sm:p-8">
+      <div className="relative z-10 w-full max-w-md max-h-[92vh] overflow-y-auto bg-[var(--ts-card)] text-[var(--ts-ink)] border border-[var(--ts-border)] rounded-lg shadow-2xl p-6 sm:p-8">
         <div className="flex items-center justify-between mb-6">
           <BrandLogo size="sm" />
           <button
@@ -149,7 +161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
                 : 'text-[var(--ts-muted)] hover:text-[var(--ts-ink-strong)]'
             }`}
           >
-            Create demo account
+            Sign up
           </button>
         </div>
 
@@ -201,7 +213,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
             disabled={loading}
             className="w-full py-2.5 px-4 rounded-md border border-[var(--ts-border-strong)] text-[var(--ts-ink)] hover:bg-[var(--ts-hover)] text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer min-h-[44px]"
           >
-            {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Create prototype account'}
+            {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Sign up'}
           </button>
         </form>
       </div>

@@ -37,6 +37,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const [selectedActivities, setSelectedActivities] = useState<string[]>(['Marketing and content']);
   const [seedSampleData, setSeedSampleData] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const toggleActivity = (act: string) => {
     setSelectedActivities((prev) =>
@@ -46,6 +47,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   const finishOnboarding = async () => {
     setSaving(true);
+    setError(null);
     try {
       const res = await fetch(`/api/workspace/${workspaceId}/onboarding`, {
         method: 'POST',
@@ -58,10 +60,18 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           seedSampleData,
         }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        onComplete(data);
+      let data: { error?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
       }
+      if (!res.ok || !data) {
+        throw new Error(data?.error || 'Could not save onboarding settings.');
+      }
+      onComplete(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to finish setup.');
     } finally {
       setSaving(false);
     }
@@ -82,6 +92,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             style={{ width: `${(step / 5) * 100}%` }}
           />
         </div>
+
+        {error && (
+          <div className="mb-5 p-3 rounded-md bg-[var(--ts-accent-soft)] border border-[var(--ts-accent-border)] text-xs text-[var(--ts-ink-strong)]">
+            {error}
+          </div>
+        )}
 
         {step === 1 && (
           <div className="space-y-5">

@@ -1,8 +1,8 @@
 import express from 'express';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import dotenv from 'dotenv';
-import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   calculateTaskMetrics,
@@ -26,8 +26,27 @@ import {
 
 dotenv.config();
 
-const PORT = 3000;
-const DATA_DIR = path.resolve(process.cwd(), '.data');
+const isProd = process.env.NODE_ENV === 'production';
+const hasNginxProxy = Boolean(process.env.NGINX_PORT);
+const PORT =
+  !hasNginxProxy && process.env.PORT
+    ? Number(process.env.PORT) || 3000
+    : Number(process.env.DEFAULT_APP_PORT) || 3000;
+
+function resolveDataDir(): string {
+  const localDir = path.resolve(process.cwd(), '.data');
+  try {
+    if (!fs.existsSync(localDir)) {
+      fs.mkdirSync(localDir, { recursive: true });
+    }
+    fs.accessSync(localDir, fs.constants.W_OK);
+    return localDir;
+  } catch {
+    return path.join(os.tmpdir(), 'timeshadow-data');
+  }
+}
+
+const DATA_DIR = resolveDataDir();
 const STORE_PATH = path.join(DATA_DIR, 'timeshadow-store.json');
 
 function ensureStore(): AppStoreData {
@@ -803,7 +822,8 @@ async function startServer() {
     }
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
