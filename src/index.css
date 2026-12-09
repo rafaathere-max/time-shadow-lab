@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Time Shadow Dual-Theme System
+ * Light Mode: Warm Beige (#EFE6D5 / #E6DBC7), Soft Ivory (#F9F5ED), Powder Blue (#7FA3BA / #E3EBF0), Burgundy (#7A2836)
+ * Dark Mode:  Deep Navy (#1B2A35 / #233644 / #283D4C), Muted Blue (#6F92A8), Alabaster (#EFE6D5), Warm Orange (#9A5727 / #DF9F6C)
+ */
+:root {
+  --ts-canvas: #EFE6D5;
+  --ts-header: rgba(239, 230, 213, 0.95);
+  --ts-panel: #E6DBC7;
+  --ts-card: #F9F5ED;
+  --ts-inset: #F3EDE2;
+  --ts-powder-surface: #E3EBF0;
+  --ts-hover: #E2D6C2;
+  --ts-footer: #E6DBC7;
+
+  --ts-ink: #243642;
+  --ts-ink-strong: #1A2832;
+  --ts-muted: #4E6270;
+
+  --ts-accent: #7A2836;
+  --ts-accent-hover: #611E29;
+  --ts-accent-on: #F9F5ED;
+  --ts-accent-text: #7A2836;
+  --ts-accent-soft: rgba(122, 40, 54, 0.12);
+  --ts-accent-border: #7A2836;
+
+  --ts-secondary-btn-bg: #243642;
+  --ts-secondary-btn-hover: #1A2832;
+  --ts-secondary-btn-on: #F9F5ED;
+
+  --ts-contrast-bg: #243642;
+  --ts-contrast-card: rgba(249, 245, 237, 0.08);
+  --ts-contrast-border: rgba(239, 230, 213, 0.20);
+  --ts-contrast-ink: #EFE6D5;
+  --ts-contrast-ink-strong: #F9F5ED;
+  --ts-contrast-muted: #C5D4DE;
+  --ts-contrast-kicker: #E2B4BC;
+
+  --ts-chart-ai: #7B9EB5;
+  --ts-chart-human: #243642;
+  --ts-chart-rework: #7A2836;
+  --ts-chart-wait: #C9BBA4;
+
+  --ts-border: rgba(36, 54, 66, 0.13);
+  --ts-border-strong: rgba(36, 54, 66, 0.26);
+  --ts-backdrop: rgba(36, 54, 66, 0.38);
+  --ts-focus: #7A2836;
+  --ts-tap: rgba(122, 40, 54, 0.18);
+
+  --ts-logo-ring: #243642;
+  --ts-logo-shadow: #7A2836;
+}
+
+.dark {
+  --ts-canvas: #1B2A35;
+  --ts-header: rgba(27, 42, 53, 0.95);
+  --ts-panel: #233644;
+  --ts-card: #283D4C;
+  --ts-inset: #15222B;
+  --ts-powder-surface: #15222B;
+  --ts-hover: #2E4657;
+  --ts-footer: #15222B;
+
+  --ts-ink: #EFE6D5;
+  --ts-ink-strong: #F7F1E6;
+  --ts-muted: #B6C3CC;
+
+  --ts-accent: #9A5727;
+  --ts-accent-hover: #B16732;
+  --ts-accent-on: #F7F1E6;
+  --ts-accent-text: #DF9F6C;
+  --ts-accent-soft: rgba(154, 87, 39, 0.25);
+  --ts-accent-border: #DF9F6C;
+
+  --ts-secondary-btn-bg: #EFE6D5;
+  --ts-secondary-btn-hover: #F7F1E6;
+  --ts-secondary-btn-on: #1B2A35;
+
+  --ts-contrast-bg: #EFE6D5;
+  --ts-contrast-card: #F7F1E6;
+  --ts-contrast-border: rgba(27, 42, 53, 0.18);
+  --ts-contrast-ink: #1B2A35;
+  --ts-contrast-ink-strong: #1B2A35;
+  --ts-contrast-muted: #4E6270;
+  --ts-contrast-kicker: #8C4E23;
+
+  --ts-chart-ai: #6F92A8;
+  --ts-chart-human: #EFE6D5;
+  --ts-chart-rework: #C47842;
+  --ts-chart-wait: #465B69;
+
+  --ts-border: rgba(239, 230, 213, 0.14);
+  --ts-border-strong: rgba(239, 230, 213, 0.28);
+  --ts-backdrop: rgba(13, 23, 31, 0.72);
+  --ts-focus: #DF9F6C;
+  --ts-tap: rgba(223, 159, 108, 0.22);
+
+  --ts-logo-ring: #EFE6D5;
+  --ts-logo-shadow: #C47E47;
+}
+
+@theme {
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--ts-canvas);
+    color: var(--ts-ink);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark html,
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  body {
+    background-color: var(--ts-canvas);
+    color: var(--ts-ink);
+    overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "DM Serif Display", Georgia, serif;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, [role="button"], a {
+    -webkit-tap-highlight-color: var(--ts-tap);
+    transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  }
+
+  button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.975);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ts-focus);
+    outline-offset: 2px;
+  }
+
+  select option {
+    background-color: var(--ts-card);
+    color: var(--ts-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    button:not(:disabled):active {
+      transform: none;
+    }
+  }
+}

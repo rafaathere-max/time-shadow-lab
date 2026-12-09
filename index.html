@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Time Shadow — See where your business time goes</title>
+    <meta name="description" content="Time Intelligence for AI-powered businesses. Measure AI execution, human effort, waiting, and rework to see where your business time goes." />
+    <meta property="og:title" content="Time Shadow — See where your business time goes" />
+    <meta property="og:description" content="Time Intelligence for AI-powered businesses. Measure AI execution, human effort, waiting, and rework to see where your business time goes." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2A35'/%3E%3Ccircle cx='18.5' cy='17.5' r='8.5' fill='%23C47E47'/%3E%3Ccircle cx='13.5' cy='13.5' r='8.5' fill='none' stroke='%23EFE6D5' stroke-width='2.2'/%3E%3Cpath d='M13.5 8.5v5l3.2 2' fill='none' stroke='%23EFE6D5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('timeshadow_theme');
+          if (t !== 'light') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

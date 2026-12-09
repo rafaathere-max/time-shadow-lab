@@ -1,0 +1,555 @@
+{
+  "users": [
+    {
+      "id": "user_demo_northstar",
+      "email": "demo@timeshadow.example",
+      "password": "ShadowDemo123",
+      "name": "Clara Vance",
+      "isDemo": true,
+      "onboardingCompleted": true,
+      "createdAt": "2026-12-09T09:00:00.000Z",
+      "preferences": {
+        "soundEnabled": true,
+        "notificationsEnabled": true,
+        "theme": "dark"
+      }
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "ws_northstar_demo",
+      "name": "Northstar Creative Studio",
+      "ownerId": "user_demo_northstar",
+      "businessCategory": "Digital & Marketing Agency",
+      "businessSize": "6–15 people",
+      "aiActivities": [
+        "Marketing and content",
+        "Research and reporting"
+      ],
+      "isDemoEnvironment": true,
+      "createdAt": "2026-12-09T09:00:00.000Z"
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_ws_northstar_demo_meridian",
+      "workspaceId": "ws_northstar_demo",
+      "name": "Holiday Social Campaign",
+      "clientName": "Meridian Retail",
+      "estimatedRevenue": 2400,
+      "hourlyLabourRate": 65,
+      "monthlyAiSubscriptionCost": 80,
+      "createdAt": "2026-12-09T09:00:00.000Z"
+    },
+    {
+      "id": "proj_ws_northstar_demo_internal",
+      "workspaceId": "ws_northstar_demo",
+      "name": "Weekly Client Brief Digest",
+      "clientName": "Northstar Internal Ops",
+      "estimatedRevenue": 0,
+      "hourlyLabourRate": 55,
+      "monthlyAiSubscriptionCost": 40,
+      "createdAt": "2026-12-09T09:00:00.000Z"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf_ws_northstar_demo_campaign",
+      "workspaceId": "ws_northstar_demo",
+      "projectId": "proj_ws_northstar_demo_meridian",
+      "name": "AI Campaign Production",
+      "description": "Generate social campaign drafts for Meridian Retail, run editorial review, record copy corrections, re-generate revised assets, and log final approval.",
+      "sourceType": "demo_simulator",
+      "sourceLabel": "Demo Workflow Simulator",
+      "status": "completed",
+      "isDemo": true,
+      "createdAt": "2026-12-09T09:00:00.000Z",
+      "lastActivityAt": "2026-12-09T10:45:33.885Z"
+    },
+    {
+      "id": "wf_ws_northstar_demo_brief",
+      "workspaceId": "ws_northstar_demo",
+      "projectId": "proj_ws_northstar_demo_internal",
+      "name": "Client Brief Summarisation",
+      "description": "Summarise incoming client campaign briefs into structured creative checklists for account managers.",
+      "sourceType": "webhook_collector",
+      "sourceLabel": "Event Collector Endpoint",
+      "status": "waiting",
+      "isDemo": true,
+      "createdAt": "2026-12-09T09:20:00.000Z",
+      "lastActivityAt": "2026-12-09T09:35:40.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_1796813099150_eo92",
+      "workflowId": "wf_ws_northstar_demo_campaign",
+      "workspaceId": "ws_northstar_demo",
+      "title": "AI Campaign Production — Demo Run #2",
+      "status": "completed",
+      "isDemo": true,
+      "startedAt": "2026-12-09T10:44:59.150Z",
+      "completedAt": "2026-12-09T10:46:02.142Z"
+    },
+    {
+      "id": "task_ws_northstar_demo_campaign_001",
+      "workflowId": "wf_ws_northstar_demo_campaign",
+      "workspaceId": "ws_northstar_demo",
+      "title": "Create a social media campaign for Meridian Retail (Run #1 — Illustrative)",
+      "status": "completed",
+      "isDemo": true,
+      "startedAt": "2026-12-09T09:00:00.000Z",
+      "completedAt": "2026-12-09T09:17:04.000Z"
+    },
+    {
+      "id": "task_ws_northstar_demo_brief_001",
+      "workflowId": "wf_ws_northstar_demo_brief",
+      "workspaceId": "ws_northstar_demo",
+      "title": "Summarise Q4 Meridian Retail creative brief (Illustrative)",
+      "status": "completed",
+      "isDemo": true,
+      "startedAt": "2026-12-09T09:25:00.000Z",
+      "completedAt": "2026-12-09T09:35:40.000Z"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_01",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "task_started",
+      "source_timestamp": "2026-12-09T09:00:00.000Z",
+      "received_timestamp": "2026-12-09T09:00:01.000Z",
+      "label": "Task started — Campaign brief queued"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_02",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "execution_started",
+      "source_timestamp": "2026-12-09T09:00:04.000Z",
+      "received_timestamp": "2026-12-09T09:00:05.000Z",
+      "label": "AI execution started — Generating 6 social concepts"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_03",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "execution_completed",
+      "source_timestamp": "2026-12-09T09:00:36.000Z",
+      "received_timestamp": "2026-12-09T09:00:37.000Z",
+      "label": "Content generated — First AI draft ready"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_04",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_started",
+      "source_timestamp": "2026-12-09T09:02:16.000Z",
+      "received_timestamp": "2026-12-09T09:02:16.000Z",
+      "label": "Human review started — Copywriter checking brand tone"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_05",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_completed",
+      "source_timestamp": "2026-12-09T09:05:46.000Z",
+      "received_timestamp": "2026-12-09T09:05:46.000Z",
+      "label": "Initial review finished — Tone adjustments required"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_06",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "correction_started",
+      "source_timestamp": "2026-12-09T09:05:46.000Z",
+      "received_timestamp": "2026-12-09T09:05:47.000Z",
+      "label": "Corrections started — Logging brand guidelines & offer edits"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_07",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "correction_completed",
+      "source_timestamp": "2026-12-09T09:07:40.000Z",
+      "received_timestamp": "2026-12-09T09:07:40.000Z",
+      "label": "Corrections recorded — Prompt updated with constraints"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_08",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "reexecution_started",
+      "source_timestamp": "2026-12-09T09:08:10.000Z",
+      "received_timestamp": "2026-12-09T09:08:11.000Z",
+      "label": "AI re-execution started — Generating revised campaign copy"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_09",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "reexecution_completed",
+      "source_timestamp": "2026-12-09T09:08:32.000Z",
+      "received_timestamp": "2026-12-09T09:08:33.000Z",
+      "label": "Revised version generated"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_10",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_started",
+      "source_timestamp": "2026-12-09T09:10:12.000Z",
+      "received_timestamp": "2026-12-09T09:10:12.000Z",
+      "label": "Human review of revision started"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_11",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_completed",
+      "source_timestamp": "2026-12-09T09:15:40.000Z",
+      "received_timestamp": "2026-12-09T09:15:40.000Z",
+      "label": "Revision review finished — Ready for sign-off"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_12",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "approval_recorded",
+      "source_timestamp": "2026-12-09T09:17:00.000Z",
+      "received_timestamp": "2026-12-09T09:17:00.000Z",
+      "label": "Final approval recorded by Account Lead"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_campaign_001_ev_13",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "task_completed",
+      "source_timestamp": "2026-12-09T09:17:04.000Z",
+      "received_timestamp": "2026-12-09T09:17:05.000Z",
+      "label": "Task completed — Campaign handed off for scheduling"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_01",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "webhook_collector",
+      "event_type": "task_started",
+      "source_timestamp": "2026-12-09T09:25:00.000Z",
+      "received_timestamp": "2026-12-09T09:25:01.000Z",
+      "label": "Brief document ingested"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_02",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "webhook_collector",
+      "event_type": "execution_started",
+      "source_timestamp": "2026-12-09T09:25:05.000Z",
+      "received_timestamp": "2026-12-09T09:25:06.000Z",
+      "label": "AI brief extraction started"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_03",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "webhook_collector",
+      "event_type": "execution_completed",
+      "source_timestamp": "2026-12-09T09:25:45.000Z",
+      "received_timestamp": "2026-12-09T09:25:46.000Z",
+      "label": "Structured brief checklist generated"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_04",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "human_activity_tracker",
+      "event_type": "review_started",
+      "source_timestamp": "2026-12-09T09:27:40.000Z",
+      "received_timestamp": "2026-12-09T09:27:40.000Z",
+      "label": "Account manager sanity-check started"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_05",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "human_activity_tracker",
+      "event_type": "review_completed",
+      "source_timestamp": "2026-12-09T09:31:20.000Z",
+      "received_timestamp": "2026-12-09T09:31:20.000Z",
+      "label": "Sanity-check complete"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_06",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "human_activity_tracker",
+      "event_type": "approval_recorded",
+      "source_timestamp": "2026-12-09T09:35:35.000Z",
+      "received_timestamp": "2026-12-09T09:35:35.000Z",
+      "label": "Checklist approved"
+    },
+    {
+      "event_id": "task_ws_northstar_demo_brief_001_ev_07",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "workflow_id": "wf_ws_northstar_demo_brief",
+      "source": "webhook_collector",
+      "event_type": "task_completed",
+      "source_timestamp": "2026-12-09T09:35:40.000Z",
+      "received_timestamp": "2026-12-09T09:35:41.000Z",
+      "label": "Task completed"
+    },
+    {
+      "event_id": "ev_1796812530148_9a4ji",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "webhook_collector",
+      "event_type": "execution_completed",
+      "source_timestamp": "2026-12-09T10:35:58.003Z",
+      "received_timestamp": "2026-12-09T10:35:30.148Z",
+      "label": "Test event received via Event Collector"
+    },
+    {
+      "event_id": "ev_1796813099506_2yke3",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "task_started",
+      "source_timestamp": "2026-12-09T10:45:27.802Z",
+      "received_timestamp": "2026-12-09T10:44:59.506Z",
+      "label": "Task started — Campaign brief queued"
+    },
+    {
+      "event_id": "ev_1796813100744_v1cvl",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "execution_started",
+      "source_timestamp": "2026-12-09T10:45:31.802Z",
+      "received_timestamp": "2026-12-09T10:45:00.744Z",
+      "label": "AI execution started — Generating social campaign concepts"
+    },
+    {
+      "event_id": "ev_1796813102197_ir3l9",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "execution_completed",
+      "source_timestamp": "2026-12-09T10:46:01.802Z",
+      "received_timestamp": "2026-12-09T10:45:02.197Z",
+      "label": "Content generated — First AI draft ready"
+    },
+    {
+      "event_id": "ev_1796813103497_685xr",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_started",
+      "source_timestamp": "2026-12-09T10:47:31.802Z",
+      "received_timestamp": "2026-12-09T10:45:03.497Z",
+      "label": "Human review started — Checking tone & Meridian Retail guidelines"
+    },
+    {
+      "event_id": "ev_1796813104782_7xzgc",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_completed",
+      "source_timestamp": "2026-12-09T10:50:41.802Z",
+      "received_timestamp": "2026-12-09T10:45:04.782Z",
+      "label": "Initial review finished — Tone corrections identified"
+    },
+    {
+      "event_id": "ev_1796813105985_r7mhw",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "correction_started",
+      "source_timestamp": "2026-12-09T10:50:41.802Z",
+      "received_timestamp": "2026-12-09T10:45:05.985Z",
+      "label": "Corrections started — Recording copy & offer adjustments"
+    },
+    {
+      "event_id": "ev_1796813107285_stebf",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "correction_completed",
+      "source_timestamp": "2026-12-09T10:52:35.802Z",
+      "received_timestamp": "2026-12-09T10:45:07.285Z",
+      "label": "Corrections recorded — Revised prompt submitted"
+    },
+    {
+      "event_id": "ev_1796813108727_0fndv",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "reexecution_started",
+      "source_timestamp": "2026-12-09T10:52:59.802Z",
+      "received_timestamp": "2026-12-09T10:45:08.727Z",
+      "label": "AI re-execution started — Generating revised campaign posts"
+    },
+    {
+      "event_id": "ev_1796813110115_bd4rd",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "reexecution_completed",
+      "source_timestamp": "2026-12-09T10:53:19.802Z",
+      "received_timestamp": "2026-12-09T10:45:10.115Z",
+      "label": "Revised version generated"
+    },
+    {
+      "event_id": "ev_1796813111715_7okfc",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_started",
+      "source_timestamp": "2026-12-09T10:54:39.802Z",
+      "received_timestamp": "2026-12-09T10:45:11.715Z",
+      "label": "Human review of revision started"
+    },
+    {
+      "event_id": "ev_1796813113293_ij0k6",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "review_completed",
+      "source_timestamp": "2026-12-09T10:59:29.802Z",
+      "received_timestamp": "2026-12-09T10:45:13.293Z",
+      "label": "Revision review finished — Verified for brand sign-off"
+    },
+    {
+      "event_id": "ev_1796813114790_wx41s",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "approval_recorded",
+      "source_timestamp": "2026-12-09T11:00:39.802Z",
+      "received_timestamp": "2026-12-09T10:45:14.790Z",
+      "label": "Final approval recorded"
+    },
+    {
+      "event_id": "ev_1796813116458_p96sy",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "task_completed",
+      "source_timestamp": "2026-12-09T11:00:43.802Z",
+      "received_timestamp": "2026-12-09T10:45:16.458Z",
+      "label": "Task completed — Campaign ready for publishing"
+    },
+    {
+      "event_id": "ev_1796813130896_f6n42",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "demo_simulator",
+      "event_type": "execution_started",
+      "source_timestamp": "2026-12-09T10:45:59.175Z",
+      "received_timestamp": "2026-12-09T10:45:30.896Z",
+      "label": "Recorded execution started"
+    },
+    {
+      "event_id": "ev_1796813133885_sfyey",
+      "task_id": "task_1796813099150_eo92",
+      "workflow_id": "wf_ws_northstar_demo_campaign",
+      "source": "human_activity_tracker",
+      "event_type": "task_completed",
+      "source_timestamp": "2026-12-09T10:46:02.142Z",
+      "received_timestamp": "2026-12-09T10:45:33.885Z",
+      "label": "Task completed"
+    }
+  ],
+  "humanActivities": [
+    {
+      "activity_id": "task_ws_northstar_demo_campaign_001_hum_01",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "activity_type": "review",
+      "start_timestamp": "2026-12-09T09:02:16.000Z",
+      "end_timestamp": "2026-12-09T09:05:46.000Z",
+      "notes": "Reviewed initial 6 AI-generated social posts against Meridian Retail tone."
+    },
+    {
+      "activity_id": "task_ws_northstar_demo_campaign_001_hum_02",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "activity_type": "correction",
+      "start_timestamp": "2026-12-09T09:05:46.000Z",
+      "end_timestamp": "2026-12-09T09:07:40.000Z",
+      "notes": "Adjusted seasonal discount phrasing and CTA constraints."
+    },
+    {
+      "activity_id": "task_ws_northstar_demo_campaign_001_hum_03",
+      "task_id": "task_ws_northstar_demo_campaign_001",
+      "activity_type": "review",
+      "start_timestamp": "2026-12-09T09:10:12.000Z",
+      "end_timestamp": "2026-12-09T09:15:40.000Z",
+      "notes": "Edited revised AI captions and verified compliance copy."
+    },
+    {
+      "activity_id": "task_ws_northstar_demo_brief_001_hum_01",
+      "task_id": "task_ws_northstar_demo_brief_001",
+      "activity_type": "review",
+      "start_timestamp": "2026-12-09T09:27:40.000Z",
+      "end_timestamp": "2026-12-09T09:31:20.000Z",
+      "notes": "Verified deliverables list and campaign dates."
+    }
+  ],
+  "integrations": [
+    {
+      "id": "int_ws_northstar_demo_sim",
+      "workspaceId": "ws_northstar_demo",
+      "provider": "Time Shadow Simulator",
+      "label": "Interactive Demo Workflow Simulator",
+      "method": "simulator",
+      "status": "connected",
+      "permissions": "Emits timestamped workflow lifecycle events into the workspace collector.",
+      "description": "Generates realistic sequential workflow events for testing and demonstration.",
+      "lastEventAt": "2026-12-09T10:45:33.885Z"
+    },
+    {
+      "id": "int_ws_northstar_demo_webhook",
+      "workspaceId": "ws_northstar_demo",
+      "provider": "Event Collector API",
+      "label": "REST / Webhook Event Collector",
+      "method": "webhook",
+      "status": "connected",
+      "permissions": "Accepts POST /api/events JSON payloads with independent receipt timestamps.",
+      "description": "Observe external scripts or agents by posting structured workflow event timestamps.",
+      "lastEventAt": "2026-12-09T09:35:41.000Z"
+    },
+    {
+      "id": "int_ws_northstar_demo_n8n",
+      "workspaceId": "ws_northstar_demo",
+      "provider": "Automation Platforms",
+      "label": "n8n / Zapier / Make Connector",
+      "method": "webhook",
+      "status": "planned",
+      "permissions": "Not connected in prototype",
+      "description": "Pre-built templates for automation platforms. Planned for post-prototype release."
+    },
+    {
+      "id": "int_ws_northstar_demo_agentsdk",
+      "workspaceId": "ws_northstar_demo",
+      "provider": "AI Agent SDKs",
+      "label": "Python / TypeScript Agent Instrumentation",
+      "method": "sdk",
+      "status": "planned",
+      "permissions": "Not connected in prototype",
+      "description": "Lightweight wrapper for LangGraph, CrewAI, or custom agent loops. Planned."
+    }
+  ]
+}

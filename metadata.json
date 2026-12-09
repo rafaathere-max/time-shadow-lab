@@ -1,0 +1,6 @@
+{
+  "name": "Time Shadow",
+  "description": "Time Intelligence for AI-powered businesses. Measure AI execution, human effort, waiting, and rework to see where your business time goes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
