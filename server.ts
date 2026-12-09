@@ -215,8 +215,14 @@ async function startServer() {
     if (password.length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
     }
-    if (store.users.some((u) => u.email.toLowerCase() === email)) {
-      return res.status(409).json({ error: 'An account with this email already exists in the prototype store.' });
+    const existingUser = store.users.find((u) => u.email.toLowerCase() === email);
+    if (existingUser) {
+      if (existingUser.password === password) {
+        return res.status(200).json(buildWorkspaceSnapshot(existingUser.id));
+      }
+      return res.status(409).json({
+        error: 'An account with this email already exists. Switch to Sign in or use a different email.',
+      });
     }
 
     const now = new Date().toISOString();
@@ -820,6 +826,11 @@ async function startServer() {
       console.error('Gemini interpretation error:', message);
       return res.status(502).json({ error: message });
     }
+  });
+
+  app.use('/api', (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const message = err instanceof Error ? err.message : 'Unexpected server error.';
+    res.status(500).json({ error: message });
   });
 
   if (!isProd) {

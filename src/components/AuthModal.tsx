@@ -54,8 +54,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
     setLoading(true);
     setError(null);
     try {
+      const cleanEmail = email.trim();
+      const cleanName = name.trim();
       const endpoint = mode === 'signin' ? '/api/auth/login' : '/api/auth/register';
-      const body = mode === 'signin' ? { email, password } : { email, password, name };
+      const body =
+        mode === 'signin'
+          ? { email: cleanEmail, password }
+          : { email: cleanEmail, password, name: cleanName };
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -63,7 +68,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, initialMode, onClose
       });
       const data = await parseJsonSafe(res);
       if (!res.ok || !data?.user) {
-        throw new Error(data?.error || 'Authentication failed. Please try again.');
+        throw new Error(
+          data?.error || `Authentication failed (status ${res.status}). Please check your inputs and try again.`
+        );
       }
       onSuccess(data);
     } catch (err) {

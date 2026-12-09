@@ -132,9 +132,10 @@ export default function App() {
     if (!next || !next.user) return;
     setSnapshot(next);
     safeSetStorage(SESSION_KEY, next.user.id);
-    setSoundEnabled(next.user.preferences.soundEnabled);
-    setStoredSoundPreference(next.user.preferences.soundEnabled);
-    if (!selectedWorkflowId && next.workflows.length > 0) {
+    const soundPref = next.user.preferences?.soundEnabled ?? true;
+    setSoundEnabled(soundPref);
+    setStoredSoundPreference(soundPref);
+    if (!selectedWorkflowId && Array.isArray(next.workflows) && next.workflows.length > 0) {
       setSelectedWorkflowId(next.workflows[0].id);
     }
     if (enterDashboard) {
